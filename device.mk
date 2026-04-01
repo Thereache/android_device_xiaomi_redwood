@@ -8,8 +8,9 @@
 TARGET_NFC_SUPPORTED_SKUS := redwood
 
 # Inherit from those products. Most specific first.
-$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
 TARGET_SUPPORTS_OMX_SERVICE := false
+
+$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
 # Enable virtual A/B OTA
@@ -33,8 +34,16 @@ $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
 # Add common definitions for Qualcomm
 $(call inherit-product, hardware/qcom-caf/common/common.mk)
 
-# Inherit Dolby Atmos
-$(call inherit-product, vendor/oneplus/dolby/dolby.mk)
+# Always preopt extracted APKs to prevent extracting out of the APK for gms modules.
+PRODUCT_ALWAYS_PREOPT_EXTRACTED_APK := true
+
+# Use a profile based boot image for this device.
+PRODUCT_USE_PROFILE_FOR_BOOT_IMAGE := true
+PRODUCT_DEX_PREOPT_BOOT_IMAGE_PROFILE_LOCATION := frameworks/base/boot/boot-image-profile.txt
+
+# Reduce system server verbosity
+PRODUCT_SYSTEM_SERVER_DEBUG_INFO := false
+
 
 # API
 PRODUCT_SHIPPING_API_LEVEL := 31
@@ -324,7 +333,7 @@ $(foreach sku_out, $(TARGET_COPY_OUT_NFC_SKU_PERMISSIONS), \
         frameworks/native/data/etc/com.nxp.mifare.xml:$(sku_out)/com.nxp.mifare.xml))
 
 # Logging
- SPAMMY_LOG_TAGS := \
+SPAMMY_LOG_TAGS := \
      MiStcImpl \
      SDM \
      SDM-histogram \
@@ -339,10 +348,10 @@ $(foreach sku_out, $(TARGET_COPY_OUT_NFC_SKU_PERMISSIONS), \
      vendor.qti.hardware.display.composer-service \
      vendor.xiaomi.sensor.citsensorservice@2.0-service
 
- ifneq ($(TARGET_BUILD_VARIANT),eng)
- PRODUCT_VENDOR_PROPERTIES += \
+ifneq ($(TARGET_BUILD_VARIANT),eng)
+PRODUCT_VENDOR_PROPERTIES += \
      $(foreach tag,$(SPAMMY_LOG_TAGS),log.tag.$(tag)=W)
- endif
+endif
 
 # Overlays
 DEVICE_PACKAGE_OVERLAYS += \

@@ -1,3 +1,6 @@
+# Adaptive Suspend
+suspend.short_suspend_threshold_millis=5000
+
 # Audio
 aaudio.hw_burst_min_usec=2000
 aaudio.mmap_exclusive_policy=2
@@ -265,9 +268,6 @@ vendor.sys.thermal.data.path=/data/vendor/thermal/
 # USB
 sys.usb.mtp.batchcancel=1
 vendor.usb.use_ffs_mtp=1
-
-# Virtual A/B
-ro.virtual_ab.compression.threads=true
 
 # Virtual A/B
 ro.virtual_ab.compression.threads=true
