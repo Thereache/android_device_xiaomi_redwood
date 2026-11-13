@@ -9,8 +9,8 @@
   },
   {
     "remote": "github",
-    "repository": "suvojeet-sengupta/device_xiaomi_redwood-kernel-6.12",
-    "target_path": "device/xiaomi/redwood-kernel-6.12",
+    "repository": "Thereache/device_xiaomi_redwood-kernel",
+    "target_path": "device/xiaomi/redwood-kernel",
     "branch": "main"
   }
 ]
