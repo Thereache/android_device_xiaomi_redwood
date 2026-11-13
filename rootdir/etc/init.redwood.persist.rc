@@ -1,0 +1,13 @@
+# Root modules that store properties with resetprop -p recreate this file with
+# the modes of a 000 umask. init refuses a file others can write, so from then
+# on no setting kept in a persist property is saved or loaded. Modules run at
+# post-fs-data and around boot completion, and init loads the file before they
+# do, so set the mode again after both and once more before going down.
+on post-fs-data
+    chmod 0600 /data/property/persistent_properties
+
+on property:sys.boot_completed=1
+    chmod 0600 /data/property/persistent_properties
+
+on shutdown
+    chmod 0600 /data/property/persistent_properties
