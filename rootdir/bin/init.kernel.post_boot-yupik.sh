@@ -30,49 +30,6 @@
 # ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #=============================================================================
 
-function configure_zram_parameters() {
-	MemTotalStr=`cat /proc/meminfo | grep MemTotal`
-	MemTotal=${MemTotalStr:16:8}
-
-	# Zram disk - 75% for Go and < 2GB devices .
-	# For >2GB Non-Go devices, size = 50% of RAM size. Limit the size to 4GB.
-	# And enable lz4 zram compression for Go targets.
-
-	let RamSizeGB="( $MemTotal / 1048576 ) + 1"
-	diskSizeUnit=M
-	if [ $RamSizeGB -le 2 ]; then
-		let zRamSizeMB="( $RamSizeGB * 1024 ) * 3 / 4"
-	else
-		let zRamSizeMB="( $RamSizeGB * 1024 ) / 2"
-	fi
-
-	# use MB avoid 32 bit overflow
-	if [ $zRamSizeMB -gt 4096 ]; then
-		let zRamSizeMB=4096
-	fi
-
-	echo lz4 > /sys/block/zram0/comp_algorithm
-
-	if [ -f /sys/block/zram0/disksize ]; then
-		if [ -f /sys/block/zram0/use_dedup ]; then
-			echo 1 > /sys/block/zram0/use_dedup
-		fi
-		echo "$zRamSizeMB""$diskSizeUnit" > /sys/block/zram0/disksize
-
-		# ZRAM may use more memory than it saves if SLAB_STORE_USER
-		# debug option is enabled.
-		if [ -e /sys/kernel/slab/zs_handle ]; then
-			echo 0 > /sys/kernel/slab/zs_handle/store_user
-		fi
-		if [ -e /sys/kernel/slab/zspage ]; then
-			echo 0 > /sys/kernel/slab/zspage/store_user
-		fi
-
-		mkswap /dev/block/zram0
-		swapon /dev/block/zram0 -p 32758
-	fi
-}
-
 function configure_read_ahead_kb_values() {
 	dmpts=$(ls /sys/block/*/queue/read_ahead_kb | grep -e dm -e mmc)
 	ra_kb=128
@@ -110,22 +67,20 @@ function configure_memory_parameters() {
 
 	ProductName=`getprop ro.product.name`
 
-	configure_zram_parameters
 	configure_read_ahead_kb_values
-	echo 80 > /proc/sys/vm/swappiness
+	# Reclaim anon into zram as readily as file pages, so app code
+	# and libraries stay cached instead of being read back from UFS
+	echo 100 > /proc/sys/vm/swappiness
 
-        # Disable wsf  beacause we are using efk.
-        # wsf Range : 1..1000. So set to bare minimum value 1.
-        echo 1 > /proc/sys/vm/watermark_scale_factor
+	# GKI has no extra_free_kbytes, so wsf is what wakes kswapd early.
+	# 1 left only an 8 MB gap and app launches fell into direct reclaim.
+	echo 200 > /proc/sys/vm/watermark_scale_factor
 
 	MemTotalStr=`cat /proc/meminfo | grep MemTotal`
 	MemTotal=${MemTotalStr:16:8}
 	if [ $MemTotal -le 8388608 ]; then
 		echo 0 > /proc/sys/vm/watermark_boost_factor
 	fi
-
-	#Spawn kswapd threads which can help in fast reclaiming of pages
-	echo 1 > /proc/sys/vm/kswapd_threads
 }
 
 # The 6.18 kernel schedules with PELT, schedutil and the CASS module. WALT,

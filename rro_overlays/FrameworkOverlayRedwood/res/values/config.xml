@@ -621,4 +621,10 @@
         <item>com.google.android.gms/com.google.android.gms.nearby.messages.service.NearbyMessagesService</item>
         <item>com.google.android.gms/com.google.android.gms.nearby.discovery.service.DiscoveryService</item>
     </string-array>
+    <!-- Only fully compact cached apps from oom_adj 925 when they are frozen, so the four
+         or five most recently used ones stay in memory. Switching between WhatsApp,
+         Telegram and Instagram every 20 s for 5.5 min, this cut compaction CPU from
+         11.9 s to 0.6 s, swap out from 1247 to 381 MB and the median launch from 292 to
+         197 ms; kswapd took 1 s more. -->
+    <integer name="config_defaultCompactThrottleMinOomAdj">925</integer>
 </resources>
