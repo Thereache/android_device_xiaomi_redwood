@@ -1,2 +1,6 @@
 # Bluetooth
 persist.vendor.btstack.enable.lpa=true
+
+# Charging modes from the battery settings: smart charging on by default
+persist.sys.force_fast_charge=0
+persist.sys.smart_charging=1
