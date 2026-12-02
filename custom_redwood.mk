@@ -41,3 +41,13 @@ TARGET_INCLUDES_DolbyVision := true
 # PixelOS
 TARGET_SCREEN_HEIGHT := 2400
 TARGET_SCREEN_WIDTH := 1080
+
+# Updater: PixelOS only ships it, with the build type it needs, on official
+# builds. Ours reads the ota branch of this repo, through redwood-patches.
+ifneq ($(IS_OFFICIAL),true)
+PRODUCT_PACKAGES += \
+    Updater
+
+PRODUCT_PRODUCT_PROPERTIES += \
+    net.pixelos.build_type=unofficial
+endif
