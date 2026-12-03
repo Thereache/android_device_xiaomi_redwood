@@ -7,6 +7,8 @@ package org.lineageos.settings.nrsa;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.telephony.SubscriptionInfo;
 import android.telephony.SubscriptionManager;
 import android.widget.Toast;
@@ -23,6 +25,8 @@ import java.util.List;
 
 public class NrSaSettingsFragment extends PreferenceFragment
         implements Preference.OnPreferenceChangeListener {
+
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -68,10 +72,16 @@ public class NrSaSettingsFragment extends PreferenceFragment
     public boolean onPreferenceChange(Preference preference, Object newValue) {
         int slot = Integer.parseInt(preference.getKey().substring(NrSaUtils.PREF_PREFIX.length()));
         boolean enabled = (Boolean) newValue;
-        if (!NrSaUtils.setEnabled(slot, enabled)) {
-            Toast.makeText(getContext(), R.string.nr_sa_failed, Toast.LENGTH_SHORT).show();
-            return false;
-        }
+        Context context = getContext().getApplicationContext();
+        boolean airtel = enabled && NrSaUtils.isAirtel(context, slot);
+        // The IMS writes for Airtel take a few seconds; keep them off the main thread.
+        new Thread(() -> {
+            boolean sent = NrSaUtils.setEnabled(context, slot, enabled);
+            int msg = !sent ? R.string.nr_sa_failed : airtel ? R.string.nr_sa_restart : 0;
+            if (msg != 0) {
+                mainHandler.post(() -> Toast.makeText(context, msg, Toast.LENGTH_LONG).show());
+            }
+        }, "NrSaSwitch").start();
         return true;
     }
 }

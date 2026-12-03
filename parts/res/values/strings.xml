@@ -60,6 +60,7 @@
     <string name="nr_sa_summary_off">Not changed, or SA turned off (NSA and LTE only)</string>
     <string name="nr_sa_no_sim">No SIM inserted</string>
     <string name="nr_sa_failed">Couldn\'t reach the modem</string>
-    <string name="nr_sa_footer">Turning on 5G SA also turns on calls over 5G (VoNR) for that SIM. The setting is applied again at every boot.</string>
+    <string name="nr_sa_footer">Turning on 5G SA also turns on calls over 5G (VoNR) for that SIM. On Airtel it also writes the IMS settings VoNR needs, which take effect after a restart. The setting is applied again at every boot.</string>
+    <string name="nr_sa_restart">Restart the phone to finish turning on calls over 5G</string>
 
 </resources>
