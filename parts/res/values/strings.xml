@@ -60,6 +60,6 @@
     <string name="nr_sa_summary_off">Not changed, or SA turned off (NSA and LTE only)</string>
     <string name="nr_sa_no_sim">No SIM inserted</string>
     <string name="nr_sa_failed">Couldn\'t reach the modem</string>
-    <string name="nr_sa_footer">Some carriers only offer calls over LTE. On such a SIM, calls won\'t work while it is on 5G SA, for example Airtel. The setting is applied again at every boot.</string>
+    <string name="nr_sa_footer">Turning on 5G SA also turns on calls over 5G (VoNR) for that SIM. The setting is applied again at every boot.</string>
 
 </resources>
