@@ -28,6 +28,7 @@ import android.util.Log;
 import android.view.Display.HdrCapabilities;
 
 import org.lineageos.settings.appops.ForegroundServiceOps;
+import org.lineageos.settings.nrsa.NrSaUtils;
 import org.lineageos.settings.utils.FileUtils;
 import org.lineageos.settings.thermal.ThermalUtils;
 import org.lineageos.settings.refreshrate.RefreshUtils;
@@ -59,6 +60,7 @@ public class BootCompletedReceiver extends BroadcastReceiver {
         ForegroundServiceOps.restore(context);
         RefreshUtils.initialize(context);
         ThermalUtils.startService(context);
+        NrSaUtils.restore(context);
 
         // Override HDR types to enable Dolby Vision
         final DisplayManager dm = context.getSystemService(DisplayManager.class);

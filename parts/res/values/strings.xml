@@ -51,4 +51,15 @@
     <string name="refresh_high">High (90Hz)</string>
     <string name="refresh_extreme">Extreme (120Hz)</string>
 
+    <!-- 5G standalone per SIM -->
+    <string name="nr_sa_title">5G standalone (SA)</string>
+    <string name="nr_sa_summary">Turn 5G SA on or off for each SIM</string>
+    <string name="nr_sa_category">SIMs</string>
+    <string name="nr_sa_sim_title">SIM %1$d: %2$s</string>
+    <string name="nr_sa_summary_on">5G SA allowed</string>
+    <string name="nr_sa_summary_off">Not changed, or SA turned off (NSA and LTE only)</string>
+    <string name="nr_sa_no_sim">No SIM inserted</string>
+    <string name="nr_sa_failed">Couldn\'t reach the modem</string>
+    <string name="nr_sa_footer">Some carriers only offer calls over LTE. On such a SIM, calls won\'t work while it is on 5G SA, for example Airtel. The setting is applied again at every boot.</string>
+
 </resources>
