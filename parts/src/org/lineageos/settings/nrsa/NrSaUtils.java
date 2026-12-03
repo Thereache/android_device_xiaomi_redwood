@@ -10,12 +10,19 @@ import android.content.SharedPreferences;
 import android.os.HwBinder;
 import android.os.HwParcel;
 import android.os.IHwBinder;
+import android.telephony.SubscriptionInfo;
+import android.telephony.SubscriptionManager;
 import android.util.Log;
 
 import androidx.preference.PreferenceManager;
 
+import org.lineageos.settings.R;
+
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Locale;
 
 /**
  * Turns 5G standalone (SA) on or off for one SIM slot.
@@ -28,9 +35,15 @@ import java.util.ArrayList;
  * On SA the modem also refuses to place IMS calls over NR unless its NR5G full voice
  * switch is on (the dial fails with QMI_ERR_INCOMPATIBLE_STATE), and Airtel's MBN
  * leaves it off. QCRIL_EVT_HOOK_SET_NR5G_FULL_VOICE_SUPPORT_REQ sets it, so it is
- * turned on together with SA. The modem keeps both values until the carrier
- * configuration is applied again, for example after a SIM change, so the choice is
- * applied again at every boot.
+ * turned on together with SA.
+ *
+ * Airtel's MBN also has no IMS settings for NR, so IMS never registers there. For an
+ * Airtel SIM the IMS items of Airtel's MBN for the Moto Edge 70 Fusion, which has
+ * VoNR on Airtel, are written to the modem file system with Xiaomi's EFS write hook.
+ * The modem reads them when it starts, so they take effect after a restart.
+ *
+ * The modem keeps all of this until the carrier configuration is applied again, for
+ * example after a SIM change, so the choice is applied again at every boot.
  */
 public final class NrSaUtils {
 
@@ -42,8 +55,27 @@ public final class NrSaUtils {
     private static final int TRANSACTION_OEM_HOOK_RAW_REQUEST = 2;
     private static final int HOOK_SA_NSA_SWITCH_STATE_REQ = 0x8029e;
     private static final int HOOK_SET_NR5G_FULL_VOICE_REQ = 0x802ac;
+    private static final int HOOK_XIAOMI_OEM_COMMON = 0x802aa;
+    private static final int XIAOMI_EFS_WRITE = 5;
     private static final int MODE_SA_AND_NSA = 0;
     private static final int MODE_SA_OFF = 1;
+
+    private static final int CARRIER_ID_AIRTEL = 1961;
+
+    private static final String IMS_DIR = "/nv/item_files/ims/";
+    private static final String MMODE_DIR = "/nv/item_files/modem/mmode/";
+    private static final int[] AIRTEL_IMS_RES = {
+            R.raw.airtel_qp_ims_service_enablement_config,
+            R.raw.airtel_qp_ims_reg_config_db,
+            R.raw.airtel_qp_ims_common_config,
+            R.raw.airtel_imsvoicedynamicconfig,
+    };
+    private static final String[] AIRTEL_IMS_FILES = {
+            "qp_ims_service_enablement_config",
+            "qp_ims_reg_config_db",
+            "qp_ims_common_config",
+            "IMSVoiceDynamicConfig",
+    };
 
     private NrSaUtils() {}
 
@@ -58,20 +90,40 @@ public final class NrSaUtils {
             for (int slot = 0; slot < 2; slot++) {
                 String key = prefKey(slot);
                 if (prefs.contains(key)) {
-                    setEnabled(slot, prefs.getBoolean(key, false));
+                    setEnabled(context, slot, prefs.getBoolean(key, false));
                 }
             }
         }, TAG).start();
     }
 
+    /** Whether the SIM in the slot is Airtel, which needs its IMS settings written for VoNR. */
+    static boolean isAirtel(Context context, int slot) {
+        SubscriptionManager sm = context.getSystemService(SubscriptionManager.class);
+        SubscriptionInfo sub = sm.getActiveSubscriptionInfoForSimSlotIndex(slot);
+        if (sub == null) {
+            return false;
+        }
+        CharSequence name = sub.getCarrierName();
+        return sub.getCarrierId() == CARRIER_ID_AIRTEL || (name != null
+                && name.toString().toLowerCase(Locale.ROOT).contains("airtel"));
+    }
+
     /** Sends the requests to the RIL instance of the slot. Returns false if they could not be sent. */
-    static boolean setEnabled(int slot, boolean enabled) {
+    static boolean setEnabled(Context context, int slot, boolean enabled) {
         try {
             IHwBinder hook = HwBinder.getService(IFACE, "oemhook" + slot);
+            if (enabled && isAirtel(context, slot)) {
+                for (int i = 0; i < AIRTEL_IMS_RES.length; i++) {
+                    efsWrite(hook, slot, IMS_DIR + AIRTEL_IMS_FILES[i],
+                            readRaw(context, AIRTEL_IMS_RES[i]));
+                }
+                efsWrite(hook, slot, MMODE_DIR + "nr5g_full_voice_support", new byte[] { 1 });
+                efsWrite(hook, slot, MMODE_DIR + "nr5g_emc_support", new byte[] { 1 });
+            }
             sendHook(hook, HOOK_SA_NSA_SWITCH_STATE_REQ,
-                    new int[] { enabled ? MODE_SA_AND_NSA : MODE_SA_OFF });
+                    ints(enabled ? MODE_SA_AND_NSA : MODE_SA_OFF));
             // The RIL reads the state from the second word when there are two.
-            sendHook(hook, HOOK_SET_NR5G_FULL_VOICE_REQ, new int[] { 0, enabled ? 1 : 0 });
+            sendHook(hook, HOOK_SET_NR5G_FULL_VOICE_REQ, ints(0, enabled ? 1 : 0));
             Log.i(TAG, "Slot " + slot + ": 5G SA and NR voice " + (enabled ? "on" : "off"));
             return true;
         } catch (Exception e) {
@@ -80,17 +132,50 @@ public final class NrSaUtils {
         }
     }
 
-    private static void sendHook(IHwBinder hook, int id, int[] payload) throws Exception {
+    private static byte[] readRaw(Context context, int res) throws IOException {
+        try (InputStream in = context.getResources().openRawResource(res)) {
+            return in.readAllBytes();
+        }
+    }
+
+    /** Xiaomi's EFS write: type, subscription, path length and path, data length and data. */
+    private static void efsWrite(IHwBinder hook, int sub, String path, byte[] data)
+            throws Exception {
+        byte[] p = (path + "\0").getBytes(StandardCharsets.US_ASCII);
+        ArrayList<Byte> payload = new ArrayList<>(16 + p.length + data.length);
+        addInt(payload, XIAOMI_EFS_WRITE);
+        addInt(payload, sub);
+        addInt(payload, p.length);
+        for (byte b : p) {
+            payload.add(b);
+        }
+        addInt(payload, data.length);
+        for (byte b : data) {
+            payload.add(b);
+        }
+        sendHook(hook, HOOK_XIAOMI_OEM_COMMON, payload);
+        // The RIL handles the requests one at a time; give each write room to finish.
+        Thread.sleep(500);
+    }
+
+    private static ArrayList<Byte> ints(int... values) {
+        ArrayList<Byte> list = new ArrayList<>(4 * values.length);
+        for (int value : values) {
+            addInt(list, value);
+        }
+        return list;
+    }
+
+    private static void sendHook(IHwBinder hook, int id, ArrayList<Byte> payload)
+            throws Exception {
         byte[] magic = "QOEMHOOK".getBytes(StandardCharsets.US_ASCII);
-        ArrayList<Byte> msg = new ArrayList<>(magic.length + 8 + 4 * payload.length);
+        ArrayList<Byte> msg = new ArrayList<>(magic.length + 8 + payload.size());
         for (byte b : magic) {
             msg.add(b);
         }
         addInt(msg, id);
-        addInt(msg, 4 * payload.length);
-        for (int value : payload) {
-            addInt(msg, value);
-        }
+        addInt(msg, payload.size());
+        msg.addAll(payload);
 
         HwParcel request = new HwParcel();
         try {
