@@ -50,6 +50,8 @@ BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR := $(DEVICE_PATH)/bluetooth/include
 
 # Board
 TARGET_BOOTLOADER_BOARD_NAME := redwood
+# Indian units report redwoodin to fastboot; let the fastboot zip flash on both.
+TARGET_BOARD_INFO_FILE := $(DEVICE_PATH)/board-info.txt
 
 # Bootloader
 TARGET_NO_BOOTLOADER := true
