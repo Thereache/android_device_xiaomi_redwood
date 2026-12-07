@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.HwBinder;
 import android.os.HwParcel;
+import android.os.IBinder;
 import android.os.IHwBinder;
 import android.telephony.SubscriptionInfo;
 import android.telephony.SubscriptionManager;
@@ -182,8 +183,10 @@ public final class NrSaUtils {
             request.writeInterfaceToken(IFACE);
             request.writeInt32(0);
             request.writeInt8Vector(msg);
+            // HIDL and binder share the oneway flag (1); IHwBinder.FLAG_ONEWAY
+            // is not in the Evolution X framework
             hook.transact(TRANSACTION_OEM_HOOK_RAW_REQUEST, request, new HwParcel(),
-                    IHwBinder.FLAG_ONEWAY);
+                    IBinder.FLAG_ONEWAY);
         } finally {
             request.releaseTemporaryStorage();
         }
