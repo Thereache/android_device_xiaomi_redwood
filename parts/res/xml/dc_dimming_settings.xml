@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <SwitchPreference
+        android:key="dc_dimming"
+        android:persistent="false"
+        android:title="@string/dc_dimming_title"
+        android:summary="@string/dc_dimming_switch_summary" />
+
+    <Preference
+        android:key="dc_dimming_info"
+        android:selectable="false"
+        android:summary="@string/dc_dimming_description" />
+
+</PreferenceScreen>
