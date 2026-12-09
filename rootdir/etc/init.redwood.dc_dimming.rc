@@ -1,0 +1,8 @@
+# DC dimming from the display settings (XiaomiParts). Suvkernel's display
+# driver starts with it off, so write it again once boot completes. Kernels
+# without the parameter just ignore the write.
+on property:sys.boot_completed=1 && property:persist.sys.dc_dimming=1
+    write /sys/module/msm_drm/parameters/dc_dimming 1
+
+on property:sys.boot_completed=1 && property:persist.sys.dc_dimming=0
+    write /sys/module/msm_drm/parameters/dc_dimming 0

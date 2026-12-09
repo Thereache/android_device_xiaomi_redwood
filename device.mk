@@ -293,6 +293,7 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/init.redwood.mglru.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.redwood.mglru.rc \
     $(LOCAL_PATH)/rootdir/etc/init.redwood.panic.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.redwood.panic.rc \
     $(LOCAL_PATH)/rootdir/etc/init.redwood.persist.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.redwood.persist.rc \
+    $(LOCAL_PATH)/rootdir/etc/init.redwood.dc_dimming.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.redwood.dc_dimming.rc \
     $(LOCAL_PATH)/rootdir/etc/init.redwood.touch.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.redwood.touch.rc
 
 PRODUCT_COPY_FILES += \

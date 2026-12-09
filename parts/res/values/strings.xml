@@ -17,6 +17,14 @@
 -->
 <resources>
 
+    <!-- DC dimming -->
+    <string name="dc_dimming_title">DC dimming</string>
+    <string name="dc_dimming_summary">Reduce screen flicker at low brightness</string>
+    <string name="dc_dimming_switch_summary">Keep the panel out of its flickering low brightness range</string>
+    <string name="dc_dimming_description">At low brightness the panel dims by switching its pixels on and off quickly, which can strain the eyes. With DC dimming on, the panel stays bright enough to avoid that and the picture is dimmed in software instead. Very dark colors may show slight banding.
+
+Needs a kernel with DC dimming, such as Suvkernel 4.5 build 109 or newer.</string>
+
     <!-- Clear Speaker -->
     <string name="clear_speaker_title">Clear speaker</string>
     <string name="clear_speaker_summary">Play a 30-second audio to clear the speaker</string>
