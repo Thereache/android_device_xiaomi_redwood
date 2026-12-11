@@ -465,6 +465,13 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/init.recovery.qcom.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.qcom.rc
 
+# Trust Suvkernel's signing key in recovery, so its kernel zips install
+# without the "Signature verification failed" prompt. Other unsigned zips
+# still get it. Only the certificate is here; the private key stays on the
+# kernel build host.
+PRODUCT_EXTRA_RECOVERY_KEYS += \
+    device/xiaomi/redwood/security/suvkernel
+
 # Sensors
 PRODUCT_PACKAGES += \
     android.hardware.sensors-service.xiaomi-multihal
