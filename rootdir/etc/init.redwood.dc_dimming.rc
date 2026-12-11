@@ -6,3 +6,8 @@ on property:sys.boot_completed=1 && property:persist.sys.dc_dimming=1
 
 on property:sys.boot_completed=1 && property:persist.sys.dc_dimming=0
     write /sys/module/msm_drm/parameters/dc_dimming 0
+
+# Threshold from the slider, as a raw backlight level. Unset means the
+# kernel keeps its own default.
+on property:sys.boot_completed=1 && property:persist.sys.dc_dimming_threshold=*
+    write /sys/module/msm_drm/parameters/dc_dimming_threshold ${persist.sys.dc_dimming_threshold}

@@ -11,6 +11,12 @@
         android:title="@string/dc_dimming_title"
         android:summary="@string/dc_dimming_switch_summary" />
 
+    <org.lineageos.settings.widget.SeekBarPreference
+        android:key="dc_dimming_threshold"
+        android:persistent="false"
+        android:title="@string/dc_dimming_threshold_title"
+        android:layout="@layout/preference_slider" />
+
     <Preference
         android:key="dc_dimming_info"
         android:selectable="false"

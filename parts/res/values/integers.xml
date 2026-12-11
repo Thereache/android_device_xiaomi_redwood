@@ -29,4 +29,10 @@
         <item>48</item>
         <item>50</item>
      </integer-array>
+
+     <!-- DC dimming threshold, in percent of the panel's normal maximum
+          backlight. 20% matches Suvkernel's default level (410 of 2047). -->
+     <integer name="dc_dimming_threshold_min_percent">5</integer>
+     <integer name="dc_dimming_threshold_max_percent">40</integer>
+     <integer name="dc_dimming_threshold_default_percent">20</integer>
 </resources>

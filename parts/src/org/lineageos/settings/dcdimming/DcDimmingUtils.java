@@ -13,12 +13,19 @@ import android.os.SystemProperties;
 import android.view.Display;
 
 /**
- * DC dimming from the Suvkernel display driver. The app only sets a property;
- * init.redwood.dc_dimming.rc writes it to the kernel, also at every boot.
+ * DC dimming from the Suvkernel display driver. The app only sets properties;
+ * init.redwood.dc_dimming.rc writes them to the kernel, also at every boot.
  */
 public final class DcDimmingUtils {
     static final String PREF_DC_DIMMING = "dc_dimming";
+    static final String PREF_THRESHOLD = "dc_dimming_threshold";
     static final String PROP_DC_DIMMING = "persist.sys.dc_dimming";
+    static final String PROP_THRESHOLD = "persist.sys.dc_dimming_threshold";
+
+    // Panel backlight level at 100% normal (non-HBM) brightness; the kernel's
+    // threshold is a raw level on this scale
+    private static final int BACKLIGHT_MAX = 2047;
+    private static final int PERCENT = 100;
 
     // Time for init to write the property to the kernel before the brightness nudge
     private static final long APPLY_DELAY_MS = 300;
@@ -33,9 +40,29 @@ public final class DcDimmingUtils {
 
     static void setEnabled(Context context, boolean enabled) {
         SystemProperties.set(PROP_DC_DIMMING, enabled ? "1" : "0");
-        // The kernel applies the change on the next backlight write; make one
-        // now so the switch works without touching the brightness slider.
-        new Handler(Looper.getMainLooper()).postDelayed(() -> nudgeBrightness(context),
+        applySoon(context);
+    }
+
+    /** Threshold in percent of normal maximum brightness. */
+    static int getThresholdPercent(int defaultPercent) {
+        int level = SystemProperties.getInt(PROP_THRESHOLD, -1);
+        if (level < 0) {
+            return defaultPercent;
+        }
+        return Math.round(level * (float) PERCENT / BACKLIGHT_MAX);
+    }
+
+    static void setThresholdPercent(Context context, int percent) {
+        int level = Math.round(percent * (float) BACKLIGHT_MAX / PERCENT);
+        SystemProperties.set(PROP_THRESHOLD, Integer.toString(level));
+        applySoon(context);
+    }
+
+    // The kernel applies a change on the next backlight write; make one now so
+    // the change shows without touching the brightness slider.
+    private static void applySoon(Context context) {
+        Context app = context.getApplicationContext();
+        new Handler(Looper.getMainLooper()).postDelayed(() -> nudgeBrightness(app),
                 APPLY_DELAY_MS);
     }
 
