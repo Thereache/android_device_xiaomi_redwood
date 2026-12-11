@@ -49,11 +49,15 @@ public class DcDimmingFragment extends PreferenceFragment
     public boolean onPreferenceChange(Preference preference, Object newValue) {
         if (preference == mToggle) {
             boolean enabled = (Boolean) newValue;
-            DcDimmingUtils.setEnabled(getContext(), enabled);
+            if (!DcDimmingUtils.setEnabled(getContext(), enabled)) {
+                return false;
+            }
             mThreshold.setEnabled(enabled);
         } else if (preference == mThreshold) {
             int percent = (Integer) newValue + mMinPercent;
-            DcDimmingUtils.setThresholdPercent(getContext(), percent);
+            if (!DcDimmingUtils.setThresholdPercent(getContext(), percent)) {
+                return false;
+            }
             updateThresholdSummary(percent);
         }
         return true;
