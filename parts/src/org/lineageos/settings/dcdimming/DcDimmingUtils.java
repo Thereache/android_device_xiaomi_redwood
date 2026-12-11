@@ -10,6 +10,7 @@ import android.hardware.display.DisplayManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemProperties;
+import android.util.Log;
 import android.view.Display;
 
 /**
@@ -17,6 +18,7 @@ import android.view.Display;
  * init.redwood.dc_dimming.rc writes them to the kernel, also at every boot.
  */
 public final class DcDimmingUtils {
+    private static final String TAG = "DcDimmingUtils";
     static final String PREF_DC_DIMMING = "dc_dimming";
     static final String PREF_THRESHOLD = "dc_dimming_threshold";
     static final String PROP_DC_DIMMING = "persist.sys.dc_dimming";
@@ -38,9 +40,9 @@ public final class DcDimmingUtils {
         return SystemProperties.getBoolean(PROP_DC_DIMMING, false);
     }
 
-    static void setEnabled(Context context, boolean enabled) {
-        SystemProperties.set(PROP_DC_DIMMING, enabled ? "1" : "0");
-        applySoon(context);
+    /** Returns false if the property could not be set (e.g. denied by SELinux). */
+    static boolean setEnabled(Context context, boolean enabled) {
+        return setProp(context, PROP_DC_DIMMING, enabled ? "1" : "0");
     }
 
     /** Threshold in percent of normal maximum brightness. */
@@ -52,10 +54,21 @@ public final class DcDimmingUtils {
         return Math.round(level * (float) PERCENT / BACKLIGHT_MAX);
     }
 
-    static void setThresholdPercent(Context context, int percent) {
+    /** Returns false if the property could not be set (e.g. denied by SELinux). */
+    static boolean setThresholdPercent(Context context, int percent) {
         int level = Math.round(percent * (float) BACKLIGHT_MAX / PERCENT);
-        SystemProperties.set(PROP_THRESHOLD, Integer.toString(level));
+        return setProp(context, PROP_THRESHOLD, Integer.toString(level));
+    }
+
+    private static boolean setProp(Context context, String key, String value) {
+        try {
+            SystemProperties.set(key, value);
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Failed to set " + key, e);
+            return false;
+        }
         applySoon(context);
+        return true;
     }
 
     // The kernel applies a change on the next backlight write; make one now so

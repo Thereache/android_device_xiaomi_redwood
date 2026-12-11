@@ -1,0 +1,2 @@
+# DC dimming switch and threshold, set by XiaomiParts
+system_internal_prop(dc_dimming_prop)

@@ -1,0 +1,3 @@
+# DC dimming (XiaomiParts); init.redwood.dc_dimming.rc passes them to the kernel
+persist.sys.dc_dimming              u:object_r:dc_dimming_prop:s0 exact bool
+persist.sys.dc_dimming_threshold    u:object_r:dc_dimming_prop:s0 exact int
