@@ -28,9 +28,12 @@ PRODUCT_GMS_CLIENTID_BASE := android-xiaomi
 PRODUCT_SYSTEM_NAME := redwood_global
 PRODUCT_SYSTEM_DEVICE := redwood
 
+# A local build otherwise names the account and machine it was built on
 PRODUCT_BUILD_PROP_OVERRIDES += \
     BuildDesc=self \
     BuildFingerprint=self \
+    BuildHostname=android-build \
+    BuildUsername=builder \
     DeviceName=$(PRODUCT_SYSTEM_DEVICE) \
     DeviceProduct=$(PRODUCT_SYSTEM_NAME)
 
